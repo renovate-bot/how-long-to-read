@@ -23,6 +23,7 @@ import type { Browser } from 'webextension-polyfill';
 // Only exists in the pages of the extension.
 declare const browser: Browser;
 
+// 142 is the strict_min_version in the manifest.
 const FIREFOX_VERSIONS = process.env.FIREFOX_VERSION
   ? [process.env.FIREFOX_VERSION]
   : ['142', 'esr', 'stable'];
