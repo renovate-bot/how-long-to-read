@@ -18,6 +18,10 @@ import { getToolbarButton, openExtensionPage, startFirefox } from './firefox';
 
 import type { AddressInfo } from 'node:net';
 import type { Driver } from 'selenium-webdriver/firefox';
+import type { Browser } from 'webextension-polyfill';
+
+// Only exists in the pages of the extension.
+declare const browser: Browser;
 
 const FIREFOX_VERSIONS = process.env.FIREFOX_VERSION
   ? [process.env.FIREFOX_VERSION]
@@ -85,6 +89,31 @@ for (const version of FIREFOX_VERSIONS) {
 
       await openArticle();
       await waitForBadgeText('10m');
+    });
+
+    test('goes through the steps of the welcome page', async () => {
+      const waitForStep = (id: string) =>
+        driver.wait(async () => {
+          const sections = await driver.findElements(
+            By.css('section:not([inert])'),
+          );
+          return (
+            sections.length === 1 &&
+            (await sections[0].getAttribute('id')) === id
+          );
+        }, TIMEOUT_MS);
+
+      await openExtensionPage(driver, 'welcome.html');
+      // Firefox grants the permission when it installs the extension.
+      await waitForStep('settings-section');
+
+      await driver.executeScript(() =>
+        browser.permissions.remove({ origins: ['*://*/*'] }),
+      );
+      await waitForStep('host-permission-section');
+
+      await driver.findElement(By.id('grant-hosts-permission')).click();
+      await waitForStep('settings-section');
     });
   });
 }

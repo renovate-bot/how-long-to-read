@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
 export default defineConfig(
   globalIgnores(['dist/']),
   {
-    files: ['**/*.ts', 'eslint.config.mjs'],
+    files: ['**/*.ts', '**/*.tsx', 'eslint.config.mjs'],
     extends: [
       js.configs.recommended,
       prettierRecommended,

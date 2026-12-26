@@ -51,6 +51,8 @@ export async function startFirefox(version: string): Promise<firefox.Driver> {
   const options = new firefox.Options().addArguments('-headless');
   options.setBrowserVersion(version);
   options.enableBidi();
+  // Grants the permissions that the extension requests, instead of showing a prompt that tests cannot click.
+  options.setPreference('extensions.webextOptionalPermissionPrompts', false);
 
   const driver = firefox.Driver.createSession(
     options,

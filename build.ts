@@ -15,7 +15,7 @@ await Promise.all([
   }),
   esbuild.build({
     ...options,
-    entryPoints: ['src/background.ts', 'src/options.ts', 'src/welcome.ts'],
+    entryPoints: ['src/background.ts', 'src/options.tsx', 'src/welcome.tsx'],
     format: 'esm',
     outExtension: { '.js': '.mjs' },
   }),
