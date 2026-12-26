@@ -30,9 +30,13 @@ const FIREFOX_VERSIONS = process.env.FIREFOX_VERSION
 const TIMEOUT_MS = 10_000;
 
 // The extension only runs on http(s) pages, so the page cannot be opened from a file.
-const server = createServer((_request, response) => {
-  response.setHeader('Content-Type', 'text/html');
-  response.end(`<!doctype html><p>${'duck '.repeat(1000)}</p>`);
+const server = createServer((request, response) => {
+  const text =
+    request.url === '/hindi'
+      ? 'मैं हिन्दी में किताब पढ़ता हूँ '.repeat(100)
+      : 'duck '.repeat(1000);
+  response.setHeader('Content-Type', 'text/html; charset=utf-8');
+  response.end(`<!doctype html><p>${text}</p>`);
 });
 
 before(async () => {
@@ -56,9 +60,9 @@ for (const version of FIREFOX_VERSIONS) {
       await driver.quit();
     });
 
-    async function openArticle() {
+    async function openArticle(path = '') {
       const { port } = server.address() as AddressInfo;
-      await driver.get(`http://127.0.0.1:${String(port)}/`);
+      await driver.get(`http://127.0.0.1:${String(port)}/${path}`);
     }
 
     async function waitForBadgeText(text: string) {
@@ -76,6 +80,12 @@ for (const version of FIREFOX_VERSIONS) {
         (await getToolbarButton(driver)).title,
         'Estimated based on ~1,000 words\n(Click to refresh estimate)',
       );
+    });
+
+    // Firefox splits words differently than Node.js, which runs the unit tests.
+    test('counts words in Hindi', async () => {
+      await openArticle('hindi');
+      await waitForBadgeText('3m');
     });
 
     test('applies the reading speed from the options page', async () => {
