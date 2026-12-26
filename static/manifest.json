@@ -31,7 +31,10 @@
   "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
-      "id": "{dc5bb564-a9fe-4363-a72a-84f1499acf81}"
+      "id": "{dc5bb564-a9fe-4363-a72a-84f1499acf81}",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   }
 }
