@@ -5,6 +5,8 @@ import type { Browser } from 'webextension-polyfill';
 
 declare const browser: Browser;
 
+const RECOUNT_INTERVAL_MS = 1000;
+
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
 
 function countWords(text: string) {
@@ -18,19 +20,33 @@ function countWords(text: string) {
   return words;
 }
 
+let lastWords: number | undefined;
+
 /**
- * Estimates the reading time of a document.
+ * Estimates the reading time of the document, unless its number of words is still the same.
  */
 export async function estimateReadingTime() {
   const words = countWords(document.body.innerText);
+  if (words === lastWords) {
+    return;
+  }
+  lastWords = words;
   const minutes = words / (await getWordsPerMinute());
   await browser.runtime.sendMessage({ words, minutes } satisfies StatsMessage);
 }
 
-browser.runtime.onMessage.addListener(async (message: unknown) => {
-  if (message === 'estimateReadingTime') {
-    await estimateReadingTime();
+let isRecountScheduled = false;
+
+// Observes the document and not its body, since some sites replace the body.
+new MutationObserver(() => {
+  if (isRecountScheduled) {
+    return;
   }
-});
+  isRecountScheduled = true;
+  setTimeout(() => {
+    isRecountScheduled = false;
+    void estimateReadingTime();
+  }, RECOUNT_INTERVAL_MS);
+}).observe(document, { characterData: true, childList: true, subtree: true });
 
 void estimateReadingTime();

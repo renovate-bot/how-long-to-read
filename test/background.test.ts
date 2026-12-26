@@ -10,7 +10,6 @@ const action = {
   disable: mock.fn<(arg: unknown) => void>(),
   setTitle: mock.fn<(arg: unknown) => void>(),
   setBadgeText: mock.fn<(arg: unknown) => void>(),
-  onClicked: { addListener: mock.fn() },
 };
 
 // The background script uses this as soon as it is imported.
@@ -62,7 +61,7 @@ describe('background', () => {
 
       assertCalledOnceWith(action.enable, tabId);
       assertCalledOnceWith(action.setTitle, {
-        title: 'Estimated based on ~50 words\n(Click to refresh estimate)',
+        title: 'Estimated based on ~50 words',
         tabId,
       });
       assertCalledOnceWith(action.setBadgeText, { text, tabId });
@@ -73,7 +72,7 @@ describe('background', () => {
     await backgroundMessageListener({ minutes: 6, words: 1250 }, sender);
 
     assertCalledOnceWith(action.setTitle, {
-      title: `Estimated based on ~${(1300).toLocaleString()} words\n(Click to refresh estimate)`,
+      title: `Estimated based on ~${(1300).toLocaleString()} words`,
       tabId,
     });
   });

@@ -73,13 +73,18 @@ for (const version of FIREFOX_VERSIONS) {
       );
     }
 
-    test('shows the estimate', async () => {
+    test('updates the estimate when the text changes', async () => {
       await openArticle();
       await waitForBadgeText('5m');
       assert.equal(
         (await getToolbarButton(driver)).title,
-        'Estimated based on ~1,000 words\n(Click to refresh estimate)',
+        'Estimated based on ~1,000 words',
       );
+
+      await driver.executeScript(() => {
+        document.body.append('duck '.repeat(1000));
+      });
+      await waitForBadgeText('10m');
     });
 
     // Firefox splits words differently than Node.js, which runs the unit tests.

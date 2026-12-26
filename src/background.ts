@@ -39,8 +39,7 @@ export async function backgroundMessageListener(
   let text: string | null;
 
   if (minutes >= 1) {
-    title =
-      `Estimated based on ~${words} words\n` + '(Click to refresh estimate)';
+    title = `Estimated based on ~${words} words`;
     if (minutes >= 600) {
       text = '10h+';
     } else if (minutes > 90) {
@@ -57,9 +56,6 @@ export async function backgroundMessageListener(
 
   await browser.action.setTitle({ title, tabId });
   await browser.action.setBadgeText({ text, tabId });
-  browser.action.onClicked.addListener(async () => {
-    await browser.tabs.sendMessage(tabId, 'estimateReadingTime');
-  });
 }
 
 browser.runtime.onInstalled.addListener(async () => {
