@@ -1,57 +1,43 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+/// <reference types="node" />
 
-import { estimateReadingTime } from '../src/content';
+import assert from 'node:assert/strict';
+import { describe, mock, test } from 'node:test';
 
-import type { Browser } from 'webextension-polyfill';
+const getSettings = mock.fn(() => Promise.resolve({ wordsPerMinute: 200 }));
+const sendMessage = mock.fn<(message: unknown) => void>();
+const body = { innerText: '' };
 
-declare const browser: jest.MockedObject<Browser>;
+// The content script uses these as soon as it is imported.
+Object.assign(globalThis, {
+  browser: {
+    runtime: { onMessage: { addListener: mock.fn() }, sendMessage },
+    storage: { sync: { get: getSettings } },
+  },
+  document: { body },
+});
+
+const { estimateReadingTime } = await import('../src/content');
 
 describe('content', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    jest.resetModules();
-
-    browser.storage.sync.get.mockResolvedValue({ wordsPerMinute: 200 });
-  });
-
-  it.each([
-    [2.5, 500],
-    [4.8, 960],
-    [0.3, 60],
-  ])(
-    'estimate %d minutes based on %d "ducks" with default reading speed',
-    async (minutes, ducks) => {
-      document.body.innerText = new Array(ducks).fill('ducks').join(' ');
+  for (const [name, text, wordsPerMinute, expected] of [
+    ['500 "ducks"', 'ducks '.repeat(500), 200, { words: 500, minutes: 2.5 }],
+    ['960 "ducks"', 'ducks '.repeat(960), 200, { words: 960, minutes: 4.8 }],
+    ['60 "ducks"', 'ducks '.repeat(60), 200, { words: 60, minutes: 0.3 }],
+    ['500 "ducks"', 'ducks '.repeat(500), 100, { words: 500, minutes: 5 }],
+  ] as const) {
+    test(`estimates ${name} at ${String(wordsPerMinute)} words per minute`, async () => {
+      getSettings.mock.mockImplementation(() =>
+        Promise.resolve({ wordsPerMinute }),
+      );
+      body.innerText = text;
+      sendMessage.mock.resetCalls();
 
       await estimateReadingTime();
 
-      expect(browser.runtime.sendMessage).toHaveBeenCalledWith(
-        expect.objectContaining({
-          minutes,
-          words: ducks,
-        }),
+      assert.deepEqual(
+        sendMessage.mock.calls.map((call) => call.arguments),
+        [[expected]],
       );
-    },
-  );
-
-  it.each([
-    [2.5, 200],
-    [5, 100],
-  ])(
-    'estimate %d minutes based on 500 "ducks" with reading speed of %d',
-    async (minutes, wordsPerMinute) => {
-      browser.storage.sync.get.mockResolvedValue({ wordsPerMinute });
-
-      document.body.innerText = new Array(500).fill('ducks').join(' ');
-
-      await estimateReadingTime();
-
-      expect(browser.runtime.sendMessage).toHaveBeenCalledWith(
-        expect.objectContaining({
-          minutes,
-          words: 500,
-        }),
-      );
-    },
-  );
+    });
+  }
 });

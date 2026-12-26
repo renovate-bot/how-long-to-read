@@ -16,7 +16,7 @@ export async function estimateReadingTime() {
   });
   const words = ((document.body.innerText || '').match(allWords) ?? []).length;
   const minutes = words / Number(wordsPerMinute);
-  await browser.runtime.sendMessage({ words, minutes } as StatsMessage);
+  await browser.runtime.sendMessage({ words, minutes } satisfies StatsMessage);
 }
 
 browser.runtime.onMessage.addListener(async (message: unknown) => {
