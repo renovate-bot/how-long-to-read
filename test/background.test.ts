@@ -69,6 +69,15 @@ describe('background', () => {
     });
   }
 
+  test('rounds the number of words to two digits', async () => {
+    await backgroundMessageListener({ minutes: 6, words: 1250 }, sender);
+
+    assertCalledOnceWith(action.setTitle, {
+      title: `Estimated based on ~${(1300).toLocaleString()} words\n(Click to refresh estimate)`,
+      tabId,
+    });
+  });
+
   test('hides the estimate when the text is too short', async () => {
     await backgroundMessageListener({ minutes: 0.4, words: 50 }, sender);
 

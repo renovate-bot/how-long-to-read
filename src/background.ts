@@ -5,29 +5,6 @@ import type { StatsMessage } from './types/messages';
 
 declare const browser: Browser;
 
-/**
- * Rounds a number to its two most significant digits.
- */
-function prettyRound(num: number): string {
-  const numAsString = String(num);
-  const atLeastThreeDigitsMatch = /(\d{2})(\d)(\d*)/.exec(numAsString);
-  if (!atLeastThreeDigitsMatch) {
-    // Less than 3 digits, just return it as-is.
-    return numAsString;
-  }
-
-  const [, prefix, thirdDigit, suffix] = atLeastThreeDigitsMatch;
-  const zeroesSuffix = suffix.replace(/\d/g, '0');
-  if (/[0-4]/.test(thirdDigit)) {
-    // The third digit is less than 5, so round down.
-    return Number(`${prefix}0${zeroesSuffix}`).toLocaleString();
-  }
-
-  // The third digit is 5 or higher, so round up.
-  const roundedPrefix = Number(prefix) + 1;
-  return Number(`${roundedPrefix.toFixed(0)}0${zeroesSuffix}`).toLocaleString();
-}
-
 export async function backgroundMessageListener(
   message: unknown,
   sender: Runtime.MessageSender,
@@ -54,7 +31,9 @@ export async function backgroundMessageListener(
 
   const stats = message as StatsMessage;
   const minutes = Math.round(stats.minutes);
-  const words = prettyRound(stats.words);
+  const words = stats.words.toLocaleString(undefined, {
+    maximumSignificantDigits: 2,
+  });
 
   let title: string | null;
   let text: string | null;
