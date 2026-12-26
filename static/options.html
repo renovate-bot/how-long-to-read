@@ -2,62 +2,7 @@
 <html>
 <head>
   <title data-i18n-id="extensionName"></title>
-  <style>
-    :root {
-      color-scheme: light dark;
-    }
-
-    html,
-    body {
-      background: light-dark(transparent, rgb(35, 34, 43));
-      box-sizing: border-box;
-      color: light-dark(hsl(210, 6%, 14%), rgb(251, 251, 254));
-      cursor: default;
-      display: flex;
-      flex-direction: column;
-      font: caption;
-      height: 18rem;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-
-    body * {
-      box-sizing: border-box;
-      text-align: start;
-    }
-
-    .panel-section {
-      display: flex;
-      flex-direction: row;
-    }
-
-    .panel-section-formElements {
-      flex-direction: column;
-      padding: 16px;
-    }
-
-    .panel-formElements-item {
-      align-items: center;
-      display: flex;
-      flex-direction: row;
-      margin-bottom: 12px;
-
-      &:last-child {
-        margin-bottom: 0;
-      }
-
-      & label {
-        flex-shrink: 0;
-        margin-right: 6px;
-        text-align: right;
-      }
-
-      & select {
-        flex-grow: 1;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="./styles/options.css" />
 </head>
 <body>
   <div class="panel-section panel-section-formElements">
