@@ -16,6 +16,10 @@ const action = {
 Object.assign(globalThis, {
   browser: {
     action,
+    i18n: {
+      getMessage: (name: string, substitutions: string[]) =>
+        [name, ...substitutions].join(' '),
+    },
     runtime: {
       onInstalled: { addListener: mock.fn() },
       onMessage: { addListener: mock.fn() },
@@ -61,7 +65,7 @@ describe('background', () => {
 
       assertCalledOnceWith(action.enable, tabId);
       assertCalledOnceWith(action.setTitle, {
-        title: 'Estimated based on ~50 words',
+        title: 'actionTitle 50',
         tabId,
       });
       assertCalledOnceWith(action.setBadgeText, { text, tabId });
@@ -72,7 +76,7 @@ describe('background', () => {
     await backgroundMessageListener({ minutes: 6, words: 1250 }, sender);
 
     assertCalledOnceWith(action.setTitle, {
-      title: `Estimated based on ~${(1300).toLocaleString()} words`,
+      title: `actionTitle ${(1300).toLocaleString()}`,
       tabId,
     });
   });

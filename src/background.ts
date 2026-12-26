@@ -1,3 +1,4 @@
+import { _ } from './common/browser';
 import { hasHostsPermission } from './common/host-permission';
 
 import type { Browser, Runtime } from 'webextension-polyfill';
@@ -39,7 +40,7 @@ export async function backgroundMessageListener(
   let text: string | null;
 
   if (minutes >= 1) {
-    title = `Estimated based on ~${words} words`;
+    title = _('actionTitle', [words]);
     if (minutes >= 600) {
       text = '10h+';
     } else if (minutes > 90) {

@@ -21,7 +21,7 @@
   ],
   "action": {
     "default_icon": "icons/logo.svg",
-    "default_title": "How Long to Read"
+    "default_title": "__MSG_extensionName__"
   },
   "options_ui": {
     "page": "options.html"

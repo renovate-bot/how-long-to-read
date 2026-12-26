@@ -7,6 +7,16 @@
     "message": "Estimates how long it would take to read a web page",
     "description": "Description of the extension."
   },
+  "actionTitle": {
+    "message": "Estimated based on ~$WORDS$ words",
+    "description": "Tooltip of the toolbar button when it shows an estimate.",
+    "placeholders": {
+      "words": {
+        "content": "$1",
+        "example": "1,200"
+      }
+    }
+  },
   "welcomeDescription": {
     "message": "Let's set up this extension!",
     "description": "Description of the welcome page."
