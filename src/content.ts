@@ -1,3 +1,4 @@
+import { getWordsPerMinute } from './common/settings';
 import { StatsMessage } from './types/messages';
 
 import type { Browser } from 'webextension-polyfill';
@@ -21,11 +22,8 @@ function countWords(text: string) {
  * Estimates the reading time of a document.
  */
 export async function estimateReadingTime() {
-  const { wordsPerMinute } = await browser.storage.sync.get({
-    wordsPerMinute: 200,
-  });
   const words = countWords(document.body.innerText);
-  const minutes = words / Number(wordsPerMinute);
+  const minutes = words / (await getWordsPerMinute());
   await browser.runtime.sendMessage({ words, minutes } satisfies StatsMessage);
 }
 
