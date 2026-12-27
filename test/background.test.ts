@@ -71,8 +71,10 @@ describe('background', () => {
     ['12m', 12.43],
     ['60m', 59.5],
     ['90m', 90.2],
-    ['1h', 90.6],
-    ['2h', 120],
+    ['2h', 90.6],
+    ['2h', 149],
+    ['3h', 150],
+    ['10h', 599],
     ['10h+', 600],
   ] as const) {
     test(`shows an estimate of ${text} based on ${String(minutes)} minutes`, async () => {

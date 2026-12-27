@@ -71,7 +71,7 @@ export async function backgroundMessageListener(
     if (minutes >= 600) {
       text = '10h+';
     } else if (minutes > 90) {
-      text = `${Math.floor(minutes / 60).toFixed(0)}h`;
+      text = `${Math.round(minutes / 60).toFixed(0)}h`;
     } else {
       text = `${minutes.toFixed(0)}m`;
     }
