@@ -14,7 +14,13 @@ import {
 
 import { By, until } from 'selenium-webdriver';
 
-import { getToolbarButton, openExtensionPage, startFirefox } from './firefox';
+import {
+  getAddressBarButtonTitle,
+  getToolbarButton,
+  openExtensionPage,
+  setPinned,
+  startFirefox,
+} from './firefox';
 
 import type { AddressInfo } from 'node:net';
 import type { Driver } from 'selenium-webdriver/firefox';
@@ -105,6 +111,33 @@ for (const version of FIREFOX_VERSIONS) {
 
       await openArticle();
       await waitForBadgeText('10m');
+    });
+
+    test('shows the estimate in the address bar unless pinned to the toolbar', async () => {
+      const waitForAddressBarButton = (title: string | null) =>
+        driver.wait(
+          async () => (await getAddressBarButtonTitle(driver)) === title,
+          TIMEOUT_MS,
+        );
+
+      await openArticle();
+      await waitForAddressBarButton('Estimated based on ~1,000 words');
+      await setPinned(driver, true);
+      await waitForAddressBarButton(null);
+      await waitForBadgeText('5m');
+      await setPinned(driver, false);
+      await waitForAddressBarButton('Estimated based on ~1,000 words');
+
+      await openExtensionPage(driver, 'options.html');
+      await driver.wait(
+        until.elementLocated(By.css('#address-bar-button.active')),
+        TIMEOUT_MS,
+      );
+      await setPinned(driver, true);
+      await driver.wait(
+        until.elementLocated(By.css('#toolbar-button.active')),
+        TIMEOUT_MS,
+      );
     });
 
     test('goes through the steps of the welcome page', async () => {

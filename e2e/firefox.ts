@@ -5,8 +5,14 @@ import { fileURLToPath } from 'node:url';
 import firefox from 'selenium-webdriver/firefox';
 
 const EXTENSION_ID = '{dc5bb564-a9fe-4363-a72a-84f1499acf81}';
+// How Firefox writes the ID of the extension in the IDs of its buttons.
+const WIDGET_ID = EXTENSION_ID.replace(/[{}]/g, '_');
 
 interface BrowserWindow {
+  CustomizableUI: {
+    addWidgetToArea(id: string, area: string): void;
+  };
+  document: Document;
   gBrowser: { selectedTab: object };
 }
 
@@ -108,6 +114,36 @@ export async function getToolbarButton(driver: firefox.Driver) {
       return { badgeText, title };
     },
     EXTENSION_ID,
+  );
+}
+
+/** Returns the tooltip of the button in the address bar, or null if the button is hidden. */
+export async function getAddressBarButtonTitle(driver: firefox.Driver) {
+  return runInFirefox(
+    driver,
+    (widgetId) => {
+      const button = Services.wm
+        .getMostRecentWindow('navigator:browser')
+        .document.getElementById(`pageAction-urlbar-${widgetId}`);
+      return button && !button.hidden
+        ? button.getAttribute('tooltiptext')
+        : null;
+    },
+    WIDGET_ID,
+  );
+}
+
+/** Pins the extension to the toolbar, or moves it back to the extensions panel. */
+export async function setPinned(driver: firefox.Driver, isPinned: boolean) {
+  await runInFirefox(
+    driver,
+    (widgetId, area) => {
+      Services.wm
+        .getMostRecentWindow('navigator:browser')
+        .CustomizableUI.addWidgetToArea(`${widgetId}-browser-action`, area);
+    },
+    WIDGET_ID,
+    isPinned ? 'nav-bar' : 'unified-extensions-area',
   );
 }
 

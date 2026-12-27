@@ -13,7 +13,7 @@
     "build:esbuild": "tsx build.ts",
     "clean": "rm -rf dist/ && mkdir dist/",
     "lint": "eslint .",
-    "test": "tsx --test 'test/**/*.test.ts'",
+    "test": "tsx --experimental-import-text --test 'test/**/*.test.ts'",
     "test:e2e": "npm run build && tsx --test 'e2e/**/*.test.ts'"
   },
   "author": "Daniel Rozenberg",

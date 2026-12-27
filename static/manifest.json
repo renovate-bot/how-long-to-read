@@ -23,6 +23,10 @@
     "default_icon": "icons/logo.svg",
     "default_title": "__MSG_extensionName__"
   },
+  "page_action": {
+    "default_icon": "icons/logo.svg",
+    "default_title": "__MSG_extensionName__"
+  },
   "options_ui": {
     "page": "options.html"
   },

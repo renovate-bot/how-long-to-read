@@ -10,12 +10,26 @@ const action = {
   disable: mock.fn<(arg: unknown) => void>(),
   setTitle: mock.fn<(arg: unknown) => void>(),
   setBadgeText: mock.fn<(arg: unknown) => void>(),
+  getBadgeText: () =>
+    Promise.resolve(
+      (action.setBadgeText.mock.calls.at(-1)?.arguments[0] as { text: string })
+        .text,
+    ),
+  getUserSettings: mock.fn(() => Promise.resolve({ isOnToolbar: false })),
+  onUserSettingsChanged: { addListener: mock.fn() },
+};
+const pageAction = {
+  show: mock.fn<(arg: unknown) => void>(),
+  hide: mock.fn<(arg: unknown) => void>(),
+  setIcon: mock.fn<(arg: { path: string }) => void>(),
+  setTitle: mock.fn<(arg: unknown) => void>(),
 };
 
 // The background script uses this as soon as it is imported.
 Object.assign(globalThis, {
   browser: {
     action,
+    pageAction,
     i18n: {
       getMessage: (name: string, substitutions: string[]) =>
         [name, ...substitutions].join(' '),
@@ -46,6 +60,7 @@ describe('background', () => {
       action.disable,
       action.setTitle,
       action.setBadgeText,
+      ...Object.values(pageAction),
     ]) {
       fn.mock.resetCalls();
     }
@@ -87,5 +102,36 @@ describe('background', () => {
     assertCalledOnceWith(action.disable, tabId);
     assertCalledOnceWith(action.setTitle, { title: null, tabId });
     assertCalledOnceWith(action.setBadgeText, { text: null, tabId });
+    assertCalledOnceWith(pageAction.hide, tabId);
+    assert.equal(pageAction.show.mock.callCount(), 0);
+  });
+
+  test('shows the estimate in the address bar when it is not on the toolbar', async () => {
+    await backgroundMessageListener({ minutes: 700, words: 50 }, sender);
+
+    const [{ path }] = pageAction.setIcon.mock.calls[0].arguments;
+    assert.deepEqual(
+      Array.from(
+        decodeURIComponent(path).matchAll(/<text.*?>(.*?)</g),
+        ([, text]) => text,
+      ),
+      ['10+', 'h'],
+    );
+    assertCalledOnceWith(pageAction.setTitle, {
+      title: 'actionTitle 50',
+      tabId,
+    });
+    assertCalledOnceWith(pageAction.show, tabId);
+    assert.equal(pageAction.hide.mock.callCount(), 0);
+  });
+
+  test('hides the button in the address bar when it is on the toolbar', async () => {
+    action.getUserSettings.mock.mockImplementationOnce(() =>
+      Promise.resolve({ isOnToolbar: true }),
+    );
+    await backgroundMessageListener({ minutes: 5, words: 50 }, sender);
+
+    assertCalledOnceWith(pageAction.hide, tabId);
+    assert.equal(pageAction.show.mock.callCount(), 0);
   });
 });

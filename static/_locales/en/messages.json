@@ -9,7 +9,7 @@
   },
   "actionTitle": {
     "message": "Estimated based on ~$WORDS$ words",
-    "description": "Tooltip of the toolbar button when it shows an estimate.",
+    "description": "Tooltip of the button in the toolbar or address bar when it shows an estimate.",
     "placeholders": {
       "words": {
         "content": "$1",
@@ -40,6 +40,18 @@
   "welcomeCloseButton": {
     "message": "Close",
     "description": "Button text to close the welcome page."
+  },
+  "optionsButtonLocationSectionTitle": {
+    "message": "Button location",
+    "description": "Title of the section that explains where the reading time is shown."
+  },
+  "optionsButtonLocationAddressBarDescription": {
+    "message": "The reading time is shown in the address bar. To move it to the toolbar, pin the extension: click the Extensions button (the puzzle piece), then the gear next to How Long to Read, and choose \"Pin to Toolbar\".",
+    "description": "Explains how to move the button when it is in the address bar. \"Pin to Toolbar\" is a menu item in Firefox."
+  },
+  "optionsButtonLocationToolbarDescription": {
+    "message": "The reading time is shown in the toolbar. To move it to the address bar, unpin the extension: right-click its button and uncheck \"Pin to Toolbar\".",
+    "description": "Explains how to move the button when it is in the toolbar. \"Pin to Toolbar\" is a menu item in Firefox."
   },
   "optionsReadingSpeedLabel": {
     "message": "Reading speed",
