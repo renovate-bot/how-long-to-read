@@ -33,6 +33,18 @@ async function updateAllPageActions() {
   );
 }
 
+function isStatsMessage(message: unknown): message is StatsMessage {
+  return (
+    typeof message === 'object' &&
+    message !== null &&
+    'words' in message &&
+    typeof message.words === 'number' &&
+    'minutes' in message &&
+    typeof message.minutes === 'number'
+  );
+}
+
+/** Shows the estimate that the content script of a tab sends. */
 export async function backgroundMessageListener(
   message: unknown,
   sender: Runtime.MessageSender,
@@ -45,21 +57,13 @@ export async function backgroundMessageListener(
     return;
   }
 
-  if (typeof message !== 'object' || message === null) {
-    console.error('[browser.runtime.onMessage] received non-object message');
+  if (!isStatsMessage(message)) {
+    console.error('[browser.runtime.onMessage] received an invalid message');
     return;
   }
 
-  if (!('words' in message) || !('minutes' in message)) {
-    console.error(
-      '[browser.runtime.onMessage] received message without words or minutes',
-    );
-    return;
-  }
-
-  const stats = message as StatsMessage;
-  const minutes = Math.round(stats.minutes);
-  const words = stats.words.toLocaleString(undefined, {
+  const minutes = Math.round(message.minutes);
+  const words = message.words.toLocaleString(undefined, {
     maximumSignificantDigits: 2,
   });
 

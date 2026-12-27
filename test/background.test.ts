@@ -89,6 +89,27 @@ describe('background', () => {
     });
   }
 
+  for (const message of [
+    null,
+    'estimate',
+    { words: 50 },
+    { minutes: 6 },
+    { words: '50', minutes: 6 },
+    { words: 50, minutes: '6' },
+  ]) {
+    test(`ignores the invalid message ${JSON.stringify(message)}`, async (t) => {
+      const logError = t.mock.method(console, 'error', () => undefined);
+
+      await backgroundMessageListener(message, sender);
+
+      assert.deepEqual(
+        logError.mock.calls.map((call) => call.arguments),
+        [['[browser.runtime.onMessage] received an invalid message']],
+      );
+      assert.equal(action.setBadgeText.mock.callCount(), 0);
+    });
+  }
+
   test('rounds the number of words to two digits', async () => {
     await backgroundMessageListener({ minutes: 6, words: 1250 }, sender);
 
